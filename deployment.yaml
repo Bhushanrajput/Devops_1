@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: devops-1
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: devops-1
+
+  template:
+    metadata:
+      labels:
+        app: devops-1
+
+    spec:
+      containers:
+      - name: devops-1
+        image: bhushan432/devops_1:v1
+
+        ports:
+        - containerPort: 80
