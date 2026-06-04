@@ -16,17 +16,17 @@ pipeline {
 
         stage('Test') {
             steps {
-                sh '''
-                test -f index.html
-                test -f style.css
+                bat '''
+                if not exist index.html exit /b 1
+                if not exist style.css exit /b 1
                 '''
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh '''
-                docker build -t $IMAGE_NAME:$IMAGE_TAG .
+                bat '''
+                docker build -t %IMAGE_NAME%:%IMAGE_TAG% .
                 '''
             }
         }
@@ -35,15 +35,14 @@ pipeline {
             steps {
                 withCredentials([
                     usernamePassword(
-                    credentialsId: 'dockerhub-creds',
-                    usernameVariable: 'DOCKER_USER',
-                    passwordVariable: 'DOCKER_PASS'
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
                     )
                 ]) {
-
-                    sh '''
-                    echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
-                    docker push $IMAGE_NAME:$IMAGE_TAG
+                    bat '''
+                    docker login -u %DOCKER_USER% -p %DOCKER_PASS%
+                    docker push %IMAGE_NAME%:%IMAGE_TAG%
                     '''
                 }
             }
@@ -51,7 +50,7 @@ pipeline {
 
         stage('Deploy To Kubernetes') {
             steps {
-                sh '''
+                bat '''
                 kubectl apply -f deployment.yaml
                 kubectl apply -f service.yaml
                 '''
